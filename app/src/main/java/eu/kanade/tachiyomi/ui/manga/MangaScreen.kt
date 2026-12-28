@@ -20,6 +20,7 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.domain.manga.model.toSManga
+import eu.kanade.presentation.browse.components.BlacklistMangaDialog
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.manga.ChapterSettingsDialog
@@ -61,6 +62,8 @@ import mihon.core.navigation.MigrationConfigRoute
 import mihon.core.navigation.Navigator
 import mihon.core.navigation.TrackInfoDialogRoute
 import mihon.core.navigation.WebViewRoute
+import mihon.domain.blacklist.model.BlacklistRuleType
+import mihon.domain.blacklist.service.BlacklistMatcher
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.core.common.util.system.logcat
@@ -169,6 +172,12 @@ fun MangaScreen(
             navigator.push(MigrationConfigRoute(successState.manga.id))
         }.takeIf { successState.manga.favorite },
         onEditNotesClicked = { navigator.push(MangaNotesRoute(mangaId = successState.manga.id)) },
+        onBlacklistClicked = { viewModel.showBlacklistDialog(BlacklistRuleType.EXACT_TITLE) },
+        onBlacklistAuthorClicked = {
+            viewModel.showBlacklistDialog(BlacklistRuleType.AUTHOR)
+        }.takeIf {
+            BlacklistMatcher.splitAuthors(successState.manga.author, successState.manga.artist).isNotEmpty()
+        },
         onMultiBookmarkClicked = viewModel::bookmarkChapters,
         onMultiMarkAsReadClicked = viewModel::markChaptersRead,
         onMarkPreviousAsReadClicked = viewModel::markPreviousChapterRead,
@@ -298,6 +307,16 @@ fun MangaScreen(
                 onDismissRequest = onDismissRequest,
                 onValueChanged = { interval: Int -> viewModel.setFetchInterval(dialog.manga, interval) }
                     .takeIf { viewModel.isUpdateIntervalEnabled },
+            )
+        }
+        is MangaViewModel.Dialog.Blacklist -> {
+            BlacklistMangaDialog(
+                manga = dialog.manga,
+                initialType = dialog.initialType,
+                matchingRules = successState.matchingBlacklistRules,
+                onRemoveRule = viewModel::removeBlacklistRule,
+                onDismissRequest = onDismissRequest,
+                onConfirm = viewModel::addBlacklistRules,
             )
         }
     }

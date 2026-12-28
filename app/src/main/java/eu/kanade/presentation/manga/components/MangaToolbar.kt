@@ -37,6 +37,8 @@ fun MangaToolbar(
     onClickRefresh: () -> Unit,
     onClickMigrate: (() -> Unit)?,
     onClickEditNotes: () -> Unit,
+    onClickBlacklist: () -> Unit,
+    onClickBlacklistAuthor: (() -> Unit)?,
 
     // For action mode
     actionModeCounter: Int,
@@ -146,6 +148,20 @@ fun MangaToolbar(
                             onClick = onClickEditNotes,
                         ),
                     )
+                    add(
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_blacklist_manga),
+                            onClick = onClickBlacklist,
+                        ),
+                    )
+                    if (onClickBlacklistAuthor != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.action_blacklist_author),
+                                onClick = onClickBlacklistAuthor,
+                            ),
+                        )
+                    }
                 },
             )
         },

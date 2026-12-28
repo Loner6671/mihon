@@ -1109,4 +1109,46 @@
     <string name="donationCampaign.paragraph3">Regardless, Mihon will continue to be maintained by me and the volunteers, and it will stay open source.</string>
     <string name="donationCampaign.contactPlatform">Discord</string>
     <string name="donationCampaign.dismiss">Dismiss</string>
+
+    <!-- Blacklist -->
+    <string name="pref_category_blacklist">Blacklist</string>
+    <string name="pref_enable_blacklist">Hide blacklisted entries</string>
+    <string name="pref_enable_blacklist_summary">Filter out blocked manga and authors from search results</string>
+    <string name="pref_apply_blacklist_to_listings">Also hide in Popular &amp; Latest</string>
+    <string name="pref_apply_blacklist_to_listings_summary">Apply blacklist rules when browsing Popular and Latest listings</string>
+    <string name="blacklist_manage">Manage blacklist</string>
+    <string name="blacklist_rules_count">%d rules</string>
+    <string name="blacklist_empty">No blacklist rules yet</string>
+    <string name="blacklist_search_hint">Search rules…</string>
+    <string name="blacklist_filter_all">All</string>
+    <string name="blacklist_type_exact_title">Exact title</string>
+    <string name="blacklist_type_title_contains">Keyword</string>
+    <string name="blacklist_type_author">Author</string>
+    <string name="blacklist_type_source_entry">This source</string>
+    <string name="blacklist_mode_exact_title">Exact title (cross-source)</string>
+    <string name="blacklist_mode_exact_title_desc">Hides manga with the same title across all sources without hiding other editions (e.g. colored/spin-off)</string>
+    <string name="blacklist_mode_title_contains">Title keyword (cross-source)</string>
+    <string name="blacklist_mode_title_contains_desc">Hides any manga whose title contains the keyword across all sources, including related editions</string>
+    <string name="blacklist_mode_author">Block author (cross-source)</string>
+    <string name="blacklist_mode_author_desc">Hides manga by the selected author(s) across all sources when author info is available</string>
+    <string name="blacklist_mode_source_entry">This source only</string>
+    <string name="blacklist_mode_source_entry_desc">Hides only this specific entry from the current source</string>
+    <string name="blacklist_dialog_title">Add to blacklist</string>
+    <string name="blacklist_keyword_label">Keyword to block</string>
+    <string name="blacklist_use_base_title">Use base title: %s</string>
+    <string name="blacklist_select_authors">Select author(s) to block</string>
+    <string name="blacklist_already_matched">Already matched by blacklist</string>
+    <string name="blacklist_add_rule_title">Add blacklist rule</string>
+    <string name="blacklist_value_hint_title">Enter manga title</string>
+    <string name="blacklist_value_hint_keyword">Enter title keyword</string>
+    <string name="blacklist_value_hint_author">Enter author or artist name</string>
+    <string name="blacklist_clear_all">Clear blacklist</string>
+    <string name="blacklist_clear_all_confirm">Remove all %d blacklist rules?</string>
+    <string name="blacklist_added_snackbar">Added to blacklist</string>
+    <string name="blacklist_removed_snackbar">Removed from blacklist</string>
+    <string name="action_blacklist_manga">Block manga</string>
+    <string name="action_blacklist_author">Block author</string>
+    <string name="action_blacklist_manage">Blacklist</string>
+    <string name="action_block">Block</string>
+    <string name="action_undo">Undo</string>
 </resources>

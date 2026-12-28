@@ -11,6 +11,7 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.util.system.AuthenticatorUtil.authenticate
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
+import mihon.core.navigation.BlacklistRoute
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.domain.extension.model.ContentWarning
@@ -34,8 +35,10 @@ data object SettingsBrowseScreen : SearchableSettings {
 
         val sourcePreferences = remember { context.appGraph.sourcePreferences }
         val getExtensionStoreCountAsFlow = remember { context.appGraph.getExtensionStoreCountAsFlow }
+        val getBlacklistCountAsFlow = remember { context.appGraph.getBlacklistCountAsFlow }
 
         val reposCount by getExtensionStoreCountAsFlow().collectAsState(0)
+        val blacklistCount by getBlacklistCountAsFlow().collectAsState(0)
 
         return listOf(
             Preference.PreferenceGroup(
@@ -50,6 +53,28 @@ data object SettingsBrowseScreen : SearchableSettings {
                         subtitle = pluralStringResource(MR.plurals.num_repos, reposCount.toInt(), reposCount),
                         onClick = {
                             navigator.push(ExtensionStoresRoute)
+                        },
+                    ),
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_category_blacklist),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.enableBlacklist,
+                        title = stringResource(MR.strings.pref_enable_blacklist),
+                        subtitle = stringResource(MR.strings.pref_enable_blacklist_summary),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.applyBlacklistToBrowseListings,
+                        title = stringResource(MR.strings.pref_apply_blacklist_to_listings),
+                        subtitle = stringResource(MR.strings.pref_apply_blacklist_to_listings_summary),
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.blacklist_manage),
+                        subtitle = stringResource(MR.strings.blacklist_rules_count, blacklistCount.toInt()),
+                        onClick = {
+                            navigator.push(BlacklistRoute)
                         },
                     ),
                 ),

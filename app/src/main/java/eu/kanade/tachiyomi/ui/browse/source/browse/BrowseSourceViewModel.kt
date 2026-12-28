@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
@@ -44,6 +45,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mihon.core.metro.AppCoroutineScope
+import mihon.domain.blacklist.interactor.GetBlacklistMatcher
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.domain.category.interactor.GetCategories
@@ -79,6 +81,7 @@ class BrowseSourceViewModel(
     private val getManga: GetManga,
     private val updateManga: UpdateManga,
     private val addTracks: AddTracks,
+    private val getBlacklistMatcher: GetBlacklistMatcher,
     getIncognitoState: GetIncognitoState,
 ) : ViewModel() {
 
@@ -127,12 +130,18 @@ class BrowseSourceViewModel(
      * Flow of Pager flow tied to [State.listing]
      */
     private val hideInLibraryItems = sourcePreferences.hideInLibraryItems.get()
+    private val blacklistFilterConfig = combine(
+        sourcePreferences.enableBlacklist.changes(),
+        sourcePreferences.applyBlacklistToBrowseListings.changes(),
+        getBlacklistMatcher.subscribe(),
+        ::Triple,
+    )
     val mangaPagerFlowFlow = state.map { it.source to it.listing }
         .filter { (source, _) -> source != null }
         .map { (_, listing) -> listing }
         .distinctUntilChanged()
         .map { listing ->
-            Pager(PagingConfig(pageSize = 25)) {
+            val pagedFlow = Pager(PagingConfig(pageSize = 25)) {
                 getRemoteManga(sourceId, listing.query ?: "", listing.filters)
             }.flow.map { pagingData ->
                 pagingData.map { manga ->
@@ -143,6 +152,15 @@ class BrowseSourceViewModel(
                     .filter { !hideInLibraryItems || !it.value.favorite }
             }
                 .cachedIn(viewModelScope)
+
+            combine(pagedFlow, blacklistFilterConfig) { pagingData, (enabled, applyToListings, matcher) ->
+                val shouldFilter = enabled && (listing is Listing.Search || applyToListings)
+                if (!shouldFilter || matcher.isEmpty) {
+                    pagingData
+                } else {
+                    pagingData.filter { !matcher.matches(it.value) }
+                }
+            }
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyFlow())
 

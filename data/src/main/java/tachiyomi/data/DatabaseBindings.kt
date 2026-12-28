@@ -100,6 +100,10 @@ object DatabaseBindings {
                 start_dateAdapter = TrackDateColumnAdapter,
                 finish_dateAdapter = TrackDateColumnAdapter,
             ),
+            blacklist_ruleAdapter = Blacklist_rule.Adapter(
+                rule_typeAdapter = BlacklistRuleTypeColumnAdapter,
+                created_atAdapter = InstantColumnAdapter,
+            ),
         )
     }
 }

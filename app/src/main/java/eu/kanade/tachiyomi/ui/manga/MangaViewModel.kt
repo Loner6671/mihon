@@ -76,6 +76,12 @@ import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import mihon.domain.blacklist.interactor.AddBlacklistRule
+import mihon.domain.blacklist.interactor.GetBlacklistMatcher
+import mihon.domain.blacklist.interactor.RemoveBlacklistRule
+import mihon.domain.blacklist.model.BlacklistRule
+import mihon.domain.blacklist.model.BlacklistRuleType
+import mihon.domain.blacklist.service.BlacklistMatcher
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
 import tachiyomi.core.common.i18n.stringResource
@@ -144,6 +150,9 @@ class MangaViewModel(
     private val sourceManager: SourceManager,
     private val refreshTracks: RefreshTracks,
     private val coverCache: CoverCache,
+    private val getBlacklistMatcher: GetBlacklistMatcher,
+    private val addBlacklistRule: AddBlacklistRule,
+    private val removeBlacklistRule: RemoveBlacklistRule,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -261,13 +270,20 @@ class MangaViewModel(
         scanlators,
         trackers,
         combine(selectedChapterIds, queuedDownloadStates.pausedWhileUnsubscribed(), ::Pair),
-        combine(dialog, isRefreshingData, basePreferences.downloadedOnly.changes(), ::Triple),
+        combine(
+            dialog,
+            isRefreshingData,
+            basePreferences.downloadedOnly.changes(),
+            getBlacklistMatcher.subscribe(),
+        ) { currentDialog, refreshing, downloadedOnly, blacklistMatcher ->
+            UiExtras(currentDialog, refreshing, downloadedOnly, blacklistMatcher)
+        },
     ) {
             mangaAndChapters,
             (availableScanlators, excludedScanlators),
             (trackingCount, hasLoggedInTrackers),
             (selectedIds, downloads),
-            (dialog, isRefreshingData, downloadedOnly),
+            (dialog, isRefreshingData, downloadedOnly, blacklistMatcher),
         ->
         State.Success(
             manga = mangaAndChapters.manga,
@@ -291,6 +307,7 @@ class MangaViewModel(
             dialog = dialog,
             hideMissingChapters = hideMissingChapters,
             downloadedOnly = downloadedOnly,
+            matchingBlacklistRules = blacklistMatcher.findMatchingRules(mangaAndChapters.manga),
         )
     }
         // Composition would otherwise build these on first read, on the main thread, for every new state
@@ -1073,6 +1090,7 @@ class MangaViewModel(
         data class DuplicateManga(val manga: Manga, val duplicates: List<MangaWithChapterCount>) : Dialog
         data class Migrate(val target: Manga, val current: Manga) : Dialog
         data class SetFetchInterval(val manga: Manga) : Dialog
+        data class Blacklist(val manga: Manga, val initialType: BlacklistRuleType) : Dialog
         data object RemoveFromLibrary : Dialog
         data object SettingsSheet : Dialog
         data object FullCover : Dialog
@@ -1099,11 +1117,63 @@ class MangaViewModel(
         dialog.value = Dialog.Migrate(target = manga, current = duplicate)
     }
 
+    fun showBlacklistDialog(initialType: BlacklistRuleType = BlacklistRuleType.EXACT_TITLE) {
+        val manga = successState?.manga ?: return
+        dialog.value = Dialog.Blacklist(manga = manga, initialType = initialType)
+    }
+
+    fun addBlacklistRules(
+        type: BlacklistRuleType,
+        values: List<String>,
+        sourceId: Long? = null,
+        remoteUrl: String? = null,
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val insertedIds = values.mapNotNull { value ->
+                addBlacklistRule.await(
+                    type = type,
+                    value = value,
+                    sourceId = sourceId,
+                    remoteUrl = remoteUrl,
+                )
+            }
+            if (insertedIds.isNotEmpty()) {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                val result = snackbarHostState.showSnackbar(
+                    message = context.stringResource(MR.strings.blacklist_added_snackbar),
+                    actionLabel = context.stringResource(MR.strings.action_undo),
+                    duration = SnackbarDuration.Short,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    insertedIds.forEach { removeBlacklistRule.await(it) }
+                }
+            }
+        }
+    }
+
+    fun removeBlacklistRule(id: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            removeBlacklistRule.await(id)
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(
+                message = context.stringResource(MR.strings.blacklist_removed_snackbar),
+                duration = SnackbarDuration.Short,
+            )
+        }
+    }
+
     fun setExcludedScanlators(excludedScanlators: Set<String>) {
         viewModelScope.launch {
             setExcludedScanlators.await(mangaId, excludedScanlators)
         }
     }
+
+    private data class UiExtras(
+        val dialog: Dialog?,
+        val isRefreshingData: Boolean,
+        val downloadedOnly: Boolean,
+        val blacklistMatcher: BlacklistMatcher,
+    )
 
     private data class MangaAndChapters(
         val manga: Manga,
@@ -1131,6 +1201,7 @@ class MangaViewModel(
             val dialog: Dialog? = null,
             val hideMissingChapters: Boolean = false,
             val downloadedOnly: Boolean = false,
+            val matchingBlacklistRules: List<BlacklistRule> = emptyList(),
         ) : State {
             val processedChapters by lazy {
                 chapters.applyFilters(manga).toList()

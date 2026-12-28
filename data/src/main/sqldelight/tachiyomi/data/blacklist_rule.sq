@@ -1,0 +1,61 @@
+import kotlin.time.Instant;
+import mihon.domain.blacklist.model.BlacklistRuleType;
+
+CREATE TABLE blacklist_rule(
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    rule_type INTEGER AS BlacklistRuleType NOT NULL,
+    value TEXT NOT NULL,
+    normalized_value TEXT NOT NULL,
+    source_id INTEGER,
+    remote_url TEXT,
+    created_at INTEGER AS Instant NOT NULL
+);
+
+CREATE INDEX blacklist_rule_type_norm_index ON blacklist_rule(rule_type, normalized_value);
+CREATE INDEX blacklist_rule_source_url_index ON blacklist_rule(source_id, remote_url)
+WHERE source_id IS NOT NULL AND remote_url IS NOT NULL;
+
+getAll:
+SELECT id, rule_type, value, normalized_value, source_id, remote_url, created_at
+FROM blacklist_rule
+ORDER BY created_at DESC, id DESC;
+
+getCount:
+SELECT count(*)
+FROM blacklist_rule;
+
+findByTypeAndNormalizedValue:
+SELECT id
+FROM blacklist_rule
+WHERE rule_type = :ruleType
+AND normalized_value = :normalizedValue
+LIMIT 1;
+
+findBySourceEntry:
+SELECT id
+FROM blacklist_rule
+WHERE rule_type = :ruleType
+AND source_id = :sourceId
+AND remote_url = :remoteUrl
+LIMIT 1;
+
+insertReturningId:
+INSERT INTO blacklist_rule(rule_type, value, normalized_value, source_id, remote_url, created_at)
+VALUES (:ruleType, :value, :normalizedValue, :sourceId, :remoteUrl, :createdAt)
+RETURNING id;
+
+updateValueAndSource:
+UPDATE blacklist_rule
+SET
+    value = :value,
+    source_id = coalesce(:sourceId, source_id),
+    remote_url = coalesce(:remoteUrl, remote_url),
+    created_at = :createdAt
+WHERE id = :id;
+
+deleteById:
+DELETE FROM blacklist_rule
+WHERE id = :id;
+
+deleteAll:
+DELETE FROM blacklist_rule;

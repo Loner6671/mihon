@@ -952,4 +952,46 @@
     <string name="content_rating_adults">僅限成人</string>
     <string name="upcoming">即將推出</string>
     <string name="show_chapter_thumbnail">章節縮圖</string>
+
+    <!-- Blacklist -->
+    <string name="pref_category_blacklist">黑名單</string>
+    <string name="pref_enable_blacklist">啟用黑名單過濾</string>
+    <string name="pref_enable_blacklist_summary">在搜尋結果中隱藏已封鎖的漫畫與作者</string>
+    <string name="pref_apply_blacklist_to_listings">同時在熱門與最新列表中隱藏</string>
+    <string name="pref_apply_blacklist_to_listings_summary">瀏覽來源的熱門和最新列表時也套用黑名單規則</string>
+    <string name="blacklist_manage">黑名單管理</string>
+    <string name="blacklist_rules_count">共 %d 條規則</string>
+    <string name="blacklist_empty">尚無黑名單規則</string>
+    <string name="blacklist_search_hint">搜尋規則…</string>
+    <string name="blacklist_filter_all">全部</string>
+    <string name="blacklist_type_exact_title">精確標題</string>
+    <string name="blacklist_type_title_contains">標題關鍵字</string>
+    <string name="blacklist_type_author">作者</string>
+    <string name="blacklist_type_source_entry">僅目前來源</string>
+    <string name="blacklist_mode_exact_title">精確標題（跨來源）</string>
+    <string name="blacklist_mode_exact_title_desc">在所有來源封鎖同名作品，不會誤殺「XX版」等關聯版本或原版</string>
+    <string name="blacklist_mode_title_contains">標題關鍵字（跨來源）</string>
+    <string name="blacklist_mode_title_contains_desc">在所有來源封鎖標題包含該詞的作品，可連帶封鎖各類關聯版本</string>
+    <string name="blacklist_mode_author">封鎖作者（跨來源）</string>
+    <string name="blacklist_mode_author_desc">在所有來源封鎖所選作者／繪師的作品（來源提供作者資訊或已快取詳情時生效）</string>
+    <string name="blacklist_mode_source_entry">僅目前來源封鎖</string>
+    <string name="blacklist_mode_source_entry_desc">僅封鎖目前來源中的這一條記錄，不影響其他來源</string>
+    <string name="blacklist_dialog_title">加入黑名單</string>
+    <string name="blacklist_keyword_label">要封鎖的關鍵字</string>
+    <string name="blacklist_use_base_title">改用基礎標題：%s</string>
+    <string name="blacklist_select_authors">選擇要封鎖的作者</string>
+    <string name="blacklist_already_matched">目前已命中黑名單規則</string>
+    <string name="blacklist_add_rule_title">新增黑名單規則</string>
+    <string name="blacklist_value_hint_title">輸入漫畫完整標題</string>
+    <string name="blacklist_value_hint_keyword">輸入標題關鍵字</string>
+    <string name="blacklist_value_hint_author">輸入作者或繪師名稱</string>
+    <string name="blacklist_clear_all">清空黑名單</string>
+    <string name="blacklist_clear_all_confirm">確定移除全部 %d 條黑名單規則嗎？</string>
+    <string name="blacklist_added_snackbar">已加入黑名單</string>
+    <string name="blacklist_removed_snackbar">已從黑名單移除</string>
+    <string name="action_blacklist_manga">封鎖漫畫</string>
+    <string name="action_blacklist_author">封鎖作者</string>
+    <string name="action_blacklist_manage">黑名單管理</string>
+    <string name="action_block">封鎖</string>
+    <string name="action_undo">復原</string>
 </resources>

@@ -35,6 +35,7 @@ fun BrowseSourceToolbar(
     onWebViewClick: () -> Unit,
     onHelpClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onBlacklistClick: (() -> Unit)? = null,
     onSearch: (String) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
@@ -88,6 +89,14 @@ fun BrowseSourceToolbar(
                             AppBar.OverflowAction(
                                 title = stringResource(MR.strings.action_settings),
                                 onClick = onSettingsClick,
+                            ),
+                        )
+                    }
+                    if (onBlacklistClick != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.action_blacklist_manage),
+                                onClick = onBlacklistClick,
                             ),
                         )
                     }

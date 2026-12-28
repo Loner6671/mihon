@@ -14,6 +14,8 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
 import kotlinx.coroutines.launch
+import mihon.domain.blacklist.interactor.AddBlacklistRule
+import mihon.domain.blacklist.interactor.GetBlacklistMatcher
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.source.service.SourceManager
@@ -26,6 +28,8 @@ class MigrateSearchViewModel(
     networkToLocalManga: NetworkToLocalManga,
     getManga: GetManga,
     preferences: SourcePreferences,
+    getBlacklistMatcher: GetBlacklistMatcher,
+    addBlacklistRule: AddBlacklistRule,
     private val sourceManager: SourceManager,
 ) : SearchViewModel(
     sourcePreferences = sourcePreferences,
@@ -34,7 +38,11 @@ class MigrateSearchViewModel(
     networkToLocalManga = networkToLocalManga,
     getManga = getManga,
     preferences = preferences,
+    getBlacklistMatcher = getBlacklistMatcher,
+    addBlacklistRule = addBlacklistRule,
 ) {
+    override val applyBlacklist: Boolean = false
+
     @AssistedFactory
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)

@@ -7,8 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.GlobalSearchScreen
+import eu.kanade.presentation.browse.components.BlacklistMangaDialog
 import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
@@ -20,6 +23,7 @@ fun GlobalSearchScreen(
     extensionFilter: String?,
 ) {
     val navigator = LocalNavigator.current
+    val haptic = LocalHapticFeedback.current
 
     val viewModel =
         assistedMetroViewModel<GlobalSearchViewModel, GlobalSearchViewModel.Factory> {
@@ -61,7 +65,21 @@ fun GlobalSearchScreen(
                 navigator.push(BrowseSourceRoute(it.id, state.searchQuery))
             },
             onClickItem = { navigator.push(MangaRoute(it.id, true)) },
-            onLongClickItem = { navigator.push(MangaRoute(it.id, true)) },
+            onLongClickItem = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                viewModel.showBlacklistDialog(it)
+            },
         )
+
+        when (val dialog = state.dialog) {
+            is SearchViewModel.Dialog.Blacklist -> {
+                BlacklistMangaDialog(
+                    manga = dialog.manga,
+                    onDismissRequest = viewModel::clearDialog,
+                    onConfirm = viewModel::addBlacklistRules,
+                )
+            }
+            else -> {}
+        }
     }
 }

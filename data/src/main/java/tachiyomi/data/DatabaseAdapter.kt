@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import mihon.core.common.extensions.toByteArray
 import mihon.core.common.extensions.toJsonObject
+import mihon.domain.blacklist.model.BlacklistRuleType
 import tachiyomi.domain.chapter.model.ChapterStats
 import tachiyomi.domain.chapter.model.ChapterThumbnail
 import tachiyomi.domain.manga.model.ContentRating
@@ -113,4 +114,9 @@ object MemoColumnAdapter : ColumnAdapter<JsonObject, ByteArray> {
 object IntColumnAdapter : ColumnAdapter<Int, Long> {
     override fun decode(databaseValue: Long): Int = databaseValue.toInt()
     override fun encode(value: Int): Long = value.toLong()
+}
+
+object BlacklistRuleTypeColumnAdapter : ColumnAdapter<BlacklistRuleType, Long> {
+    override fun decode(databaseValue: Long): BlacklistRuleType = BlacklistRuleType.fromCode(databaseValue.toInt())
+    override fun encode(value: BlacklistRuleType): Long = value.code.toLong()
 }

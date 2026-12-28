@@ -72,6 +72,13 @@ class SourcePreferences(
 
     val hideInLibraryItems: Preference<Boolean> = preferenceStore.getBoolean("browse_hide_in_library_items", false)
 
+    val enableBlacklist: Preference<Boolean> = preferenceStore.getBoolean("browse_enable_blacklist", true)
+
+    val applyBlacklistToBrowseListings: Preference<Boolean> = preferenceStore.getBoolean(
+        "browse_apply_blacklist_to_listings",
+        true,
+    )
+
     val extensionRepos: Preference<Set<String>> = preferenceStore.getStringSet("extension_repos", emptySet())
 
     val extensionUpdatesCount: Preference<Int> = preferenceStore.getInt("ext_updates_count", 0)

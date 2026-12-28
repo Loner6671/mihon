@@ -912,4 +912,46 @@
     <string name="follow_language">跟随系统语言</string>
     <string name="time_24_hours">24小时</string>
     <string name="time_12_hours">12小时</string>
+
+    <!-- Blacklist -->
+    <string name="pref_category_blacklist">黑名单</string>
+    <string name="pref_enable_blacklist">启用黑名单过滤</string>
+    <string name="pref_enable_blacklist_summary">在搜索结果中隐藏已拉黑的漫画和作者</string>
+    <string name="pref_apply_blacklist_to_listings">同时在热门与最新列表中隐藏</string>
+    <string name="pref_apply_blacklist_to_listings_summary">浏览图源的热门和最新列表时也应用黑名单规则</string>
+    <string name="blacklist_manage">黑名单管理</string>
+    <string name="blacklist_rules_count">共 %d 条规则</string>
+    <string name="blacklist_empty">暂无黑名单规则</string>
+    <string name="blacklist_search_hint">搜索规则…</string>
+    <string name="blacklist_filter_all">全部</string>
+    <string name="blacklist_type_exact_title">精确标题</string>
+    <string name="blacklist_type_title_contains">标题关键词</string>
+    <string name="blacklist_type_author">作者</string>
+    <string name="blacklist_type_source_entry">仅当前图源</string>
+    <string name="blacklist_mode_exact_title">精确标题（跨图源）</string>
+    <string name="blacklist_mode_exact_title_desc">在所有图源屏蔽同名作品，不会误杀“XX版”等关联版本或原版</string>
+    <string name="blacklist_mode_title_contains">标题关键词（跨图源）</string>
+    <string name="blacklist_mode_title_contains_desc">在所有图源屏蔽标题包含该词的作品，可连带屏蔽各类关联版本</string>
+    <string name="blacklist_mode_author">拉黑作者（跨图源）</string>
+    <string name="blacklist_mode_author_desc">在所有图源屏蔽所选作者/画师的作品（图源提供作者信息或已缓存详情时生效）</string>
+    <string name="blacklist_mode_source_entry">仅当前图源拉黑</string>
+    <string name="blacklist_mode_source_entry_desc">仅屏蔽当前图源中的这一条记录，不影响其他图源</string>
+    <string name="blacklist_dialog_title">加入黑名单</string>
+    <string name="blacklist_keyword_label">要屏蔽的关键词</string>
+    <string name="blacklist_use_base_title">改用基础标题：%s</string>
+    <string name="blacklist_select_authors">选择要拉黑的作者</string>
+    <string name="blacklist_already_matched">当前已命中黑名单规则</string>
+    <string name="blacklist_add_rule_title">添加黑名单规则</string>
+    <string name="blacklist_value_hint_title">输入漫画完整标题</string>
+    <string name="blacklist_value_hint_keyword">输入标题关键词</string>
+    <string name="blacklist_value_hint_author">输入作者或画师名称</string>
+    <string name="blacklist_clear_all">清空黑名单</string>
+    <string name="blacklist_clear_all_confirm">确定移除全部 %d 条黑名单规则吗？</string>
+    <string name="blacklist_added_snackbar">已加入黑名单</string>
+    <string name="blacklist_removed_snackbar">已从黑名单移除</string>
+    <string name="action_blacklist_manga">拉黑漫画</string>
+    <string name="action_blacklist_author">拉黑作者</string>
+    <string name="action_blacklist_manage">黑名单管理</string>
+    <string name="action_block">拉黑</string>
+    <string name="action_undo">撤销</string>
 </resources>

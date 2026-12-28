@@ -130,6 +130,9 @@ data object DebugInfoRoute : NavKey
 data object ExtensionStoresRoute : NavKey
 
 @Serializable
+data object BlacklistRoute : NavKey
+
+@Serializable
 data object OpenSourceLicensesRoute : NavKey
 
 @Serializable

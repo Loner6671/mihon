@@ -1,0 +1,13 @@
+CREATE TABLE blacklist_rule(
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    rule_type INTEGER NOT NULL,
+    value TEXT NOT NULL,
+    normalized_value TEXT NOT NULL,
+    source_id INTEGER,
+    remote_url TEXT,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX blacklist_rule_type_norm_index ON blacklist_rule(rule_type, normalized_value);
+CREATE INDEX blacklist_rule_source_url_index ON blacklist_rule(source_id, remote_url)
+WHERE source_id IS NOT NULL AND remote_url IS NOT NULL;

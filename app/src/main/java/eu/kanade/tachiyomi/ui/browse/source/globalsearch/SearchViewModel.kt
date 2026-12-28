@@ -15,11 +15,17 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import mihon.domain.blacklist.interactor.AddBlacklistRule
+import mihon.domain.blacklist.interactor.GetBlacklistMatcher
+import mihon.domain.blacklist.model.BlacklistRuleType
+import mihon.domain.blacklist.service.BlacklistMatcher
 import mihon.domain.manga.model.toDomainManga
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.domain.manga.interactor.GetManga
@@ -37,6 +43,8 @@ abstract class SearchViewModel(
     private val networkToLocalManga: NetworkToLocalManga,
     private val getManga: GetManga,
     private val preferences: SourcePreferences,
+    private val getBlacklistMatcher: GetBlacklistMatcher,
+    private val addBlacklistRule: AddBlacklistRule,
 ) : ViewModel() {
 
     val state: StateFlow<State>
@@ -60,6 +68,12 @@ abstract class SearchViewModel(
 
     protected var extensionFilter: String? = null
 
+    protected open val applyBlacklist: Boolean = true
+
+    private val rawItems = MutableStateFlow<Map<Source, SearchItemResult>>(emptyMap())
+    private var activeBlacklistMatcher: BlacklistMatcher = BlacklistMatcher.EMPTY
+    private var isBlacklistEnabled: Boolean = sourcePreferences.enableBlacklist.get()
+
     open val sortComparator = { map: Map<Source, SearchItemResult> ->
         compareBy<Source>(
             { (map[it] as? SearchItemResult.Success)?.isEmpty ?: true },
@@ -72,6 +86,37 @@ abstract class SearchViewModel(
         viewModelScope.launch {
             preferences.globalSearchFilterState.changes().collectLatest { onlyShowHasResults ->
                 state.update { it.copy(onlyShowHasResults = onlyShowHasResults) }
+            }
+        }
+        viewModelScope.launch {
+            combine(
+                rawItems,
+                preferences.enableBlacklist.changes(),
+                getBlacklistMatcher.subscribe(),
+            ) { items, enabled, matcher ->
+                isBlacklistEnabled = enabled
+                activeBlacklistMatcher = matcher
+                applyBlacklistFilter(items, enabled, matcher)
+            }.collectLatest { filtered ->
+                state.update { it.copy(items = filtered.sorted()) }
+            }
+        }
+    }
+
+    private fun applyBlacklistFilter(
+        items: Map<Source, SearchItemResult>,
+        enabled: Boolean,
+        matcher: BlacklistMatcher,
+    ): Map<Source, SearchItemResult> {
+        if (!applyBlacklist || !enabled || matcher.isEmpty) {
+            return items
+        }
+        return items.mapValues { (_, result) ->
+            when (result) {
+                is SearchItemResult.Success -> SearchItemResult.Success(
+                    result.result.filterNot { matcher.matches(it) },
+                )
+                else -> result
             }
         }
     }
@@ -144,7 +189,7 @@ abstract class SearchViewModel(
 
             // Reuse previous results if possible
             if (sameQuery) {
-                val existingResults = state.value.items
+                val existingResults = rawItems.value
                 updateItems(
                     sources
                         .associateWith { existingResults[it] ?: SearchItemResult.Loading },
@@ -158,7 +203,7 @@ abstract class SearchViewModel(
 
             sources.map { source ->
                 async {
-                    if (state.value.items[source] !is SearchItemResult.Loading) {
+                    if (rawItems.value[source] !is SearchItemResult.Loading) {
                         return@async
                     }
 
@@ -187,19 +232,22 @@ abstract class SearchViewModel(
     }
 
     private fun updateItems(items: Map<Source, SearchItemResult>) {
+        rawItems.value = items
         state.update {
             it.copy(
-                items = items.sorted(),
+                items = applyBlacklistFilter(items, isBlacklistEnabled, activeBlacklistMatcher).sorted(),
             )
         }
     }
 
     private fun updateItem(source: Source, result: SearchItemResult) {
+        val updatedRaw = rawItems.updateAndGet { current ->
+            val key = current.keys.find { it.id == source.id } ?: return@updateAndGet current
+            current + (key to result)
+        }
         state.update { currentState ->
-            val key = currentState.items.keys.find { it.id == source.id } ?: return@update currentState
-            val newItems = currentState.items + (key to result)
             currentState.copy(
-                items = newItems.sorted(),
+                items = applyBlacklistFilter(updatedRaw, isBlacklistEnabled, activeBlacklistMatcher).sorted(),
             )
         }
     }
@@ -214,6 +262,28 @@ abstract class SearchViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val current = getManga.await(currentId) ?: return@launch
             state.update { it.copy(dialog = Dialog.Migrate(target, current)) }
+        }
+    }
+
+    fun showBlacklistDialog(manga: Manga) {
+        state.update { it.copy(dialog = Dialog.Blacklist(manga)) }
+    }
+
+    fun addBlacklistRules(
+        type: BlacklistRuleType,
+        values: List<String>,
+        sourceId: Long? = null,
+        remoteUrl: String? = null,
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            values.forEach { value ->
+                val _ = addBlacklistRule.await(
+                    type = type,
+                    value = value,
+                    sourceId = sourceId,
+                    remoteUrl = remoteUrl,
+                )
+            }
         }
     }
 
@@ -237,6 +307,7 @@ abstract class SearchViewModel(
 
     sealed interface Dialog {
         data class Migrate(val target: Manga, val current: Manga) : Dialog
+        data class Blacklist(val manga: Manga) : Dialog
     }
 }
 

@@ -10,6 +10,8 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.Source
+import mihon.domain.blacklist.interactor.AddBlacklistRule
+import mihon.domain.blacklist.interactor.GetBlacklistMatcher
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.source.service.SourceManager
@@ -24,6 +26,8 @@ class GlobalSearchViewModel(
     networkToLocalManga: NetworkToLocalManga,
     getManga: GetManga,
     preferences: SourcePreferences,
+    getBlacklistMatcher: GetBlacklistMatcher,
+    addBlacklistRule: AddBlacklistRule,
 ) : SearchViewModel(
     initialState = State(searchQuery = initialQuery),
     sourcePreferences = sourcePreferences,
@@ -32,6 +36,8 @@ class GlobalSearchViewModel(
     networkToLocalManga = networkToLocalManga,
     getManga = getManga,
     preferences = preferences,
+    getBlacklistMatcher = getBlacklistMatcher,
+    addBlacklistRule = addBlacklistRule,
 ) {
 
     @AssistedFactory
